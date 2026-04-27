@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Birthday Surprise</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #ffe4ec, #fff7f2, #ffe0d2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #4b3f46;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #ffd6e3;
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(255, 120, 160, 0.22);
+      padding: 30px 24px;
+      text-align: center;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .emoji {
+      font-size: 48px;
+      margin-bottom: 14px;
+    }
+
+    .progress {
+      font-size: 12px;
+      color: #b49ba6;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 25px;
+      color: #e75480;
+      margin: 0 0 18px;
+      line-height: 1.35;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.8;
+      margin: 0 0 20px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 18px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+
+    .option-btn {
+      background: #fff0f5;
+      color: #d94675;
+      border: 1px solid #ffd1df;
+    }
+
+    .option-btn.selected {
+      background: #ec5f8f;
+      color: white;
+      box-shadow: 0 8px 18px rgba(236, 95, 143, 0.25);
+    }
+
+    .main-btn {
+      background: #ec5f8f;
+      color: white;
+      box-shadow: 0 8px 18px rgba(236, 95, 143, 0.28);
+    }
+
+    .main-btn:hover {
+      transform: translateY(-1px);
+      background: #df4d80;
+    }
+
+    .secondary-btn {
+      background: #f4f0f2;
+      color: #7a6870;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #b49ba6;
+      margin-top: 14px;
+    }
+
+    .reveal {
+      background: #fff0f5;
+      border-radius: 24px;
+      padding: 18px;
+      margin: 18px 0;
+      text-align: left;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .reveal strong {
+      color: #e75480;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .heart {
+      font-size: 60px;
+      margin-bottom: 8px;
+      animation: pop 0.4s ease;
+    }
+
+    .secret-link {
+      background: transparent;
+      color: #e75480;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      padding: 6px;
+      font-size: 14px;
+      box-shadow: none;
+    }
+
+    .letter {
+      white-space: pre-line;
+      text-align: left;
+      background: #fff0f5;
+      border-radius: 24px;
+      padding: 20px;
+      margin: 18px 0;
+      line-height: 1.9;
+      animation: fadeIn 0.45s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 420px) {
+      .card {
+        padding: 26px 20px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      p {
+        font-size: 15px;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card" id="app"></div>
+
+  <script>
+    const pages = [
+      {
+        type: "opening",
+        emoji: "🎂✨💖",
+        title: "A Little Birthday Surprise",
+        text: "今天不是普通的一天，是专属于耶耶的生日小宇宙。我把一些想说的话、想一起做的事，还有一点点小心意，都藏在这里了。点一下，我们慢慢打开。",
+        button: "开始领取惊喜"
+      },
+      {
+        type: "quiz",
+        emoji: "🍜🍰🥘",
+        title: "一起吃很多很多好吃的",
+        question: "如果现在可以立刻满足一个小愿望，耶耶最想吃什么？",
+        options: ["热气腾腾的火锅", "香香的烤肉", "甜甜的小蛋糕", "主人做的饭"],
+        response: "不管耶耶选什么，我都想陪你去吃。也想慢慢学着，给你做所有你想吃的东西。希望以后很多个普通的夜晚，都能因为我们坐在一起吃饭，变成只属于我们的小幸福。",
+        gift: "一号礼物盒 🎁（拆开看看）",
+        button: "下一份惊喜"
+      },
+      {
+        type: "quiz",
+        emoji: "🌍✈️🌅",
+        title: "一起去很多很多地方",
+        question: "如果下一站可以马上出发，耶耶想去哪里？",
+        options: ["去海边吹风", "去雪山看白茫茫", "去小镇慢慢逛", "只要一起，去哪都可以"],
+        response: "想和耶耶一起看很多很多风景。看海、看山、看日落，看潮起潮落，也看路边突然出现的小花。其实重要的从来不是目的地，而是每一次回头，都能看到你在我身边。",
+        gift: "二号礼物盒 🎁（拆开看看）",
+        button: "继续往下"
+      },
+      {
+        type: "quiz",
+        emoji: "🎧🛋️☁️",
+        title: "一起慢慢浪费时间",
+        question: "如果我们有一整天什么都不用做，耶耶想怎么浪费？",
+        options: ["窝着看电影", "牵手散步", "说很多废话", "什么都不做，只待着"],
+        response: "有些人真的很神奇，明明什么都不做，只是待在一起，就已经很开心。和耶耶一起浪费掉的时间，其实一点也没有被浪费，它们都悄悄变成了我很喜欢的日子。",
+        gift: "三号礼物盒 🎁（拆开看看）",
+        button: "还有呢"
+      },
+      {
+        type: "heart",
+        emoji: "❤️‍🔥💌✨",
+        title: "关于我喜欢你这件事",
+        text: "喜欢耶耶，是一件很自然、也很认真的事情。想和你做很多很多事情，想把日常、远方、热闹、安静，都分一点给你。也想把我这颗有时候急急忙忙、但一直很真诚的心，轻轻放到你手里。",
+        gift: "四号礼物盒 🎁（拆开看看）",
+        button: "领取一颗心"
+      },
+      {
+        type: "memory",
+        emoji: "📸💰🌙",
+        title: "关于我们的未完待续",
+        text: "这些，是我和耶耶一起走过的时间，是我想好好记录下来的、不会消失的瞬间。（以防某些耶记忆混淆 -(￣^￣)ゞ）",
+        gift: "五号礼物盒 🎁（拆开看看）",
+        future: "这个世界很大，我们还有很多地方可以去，很多事情想要一起做，很多时间可以一起慢慢浪费。所以，这位美丽可爱的小耶，愿不愿意打开支付宝里的小荷包，和我一起一点一点搭建我们的未来？",
+        button: "接受 ✅",
+        altButton: "我再想想 🤔"
+      },
+      {
+        type: "fake404",
+        emoji: "⚠️💔",
+        title: "404 Not Found",
+        text: "页面好像走丢了……但你的主人也微鼠了 🥺",
+        subText: "请亲10口复活。",
+        button: "亲10口 💋",
+        endingText: "爱是什么呢？\n\n爱是怎样的你，都好。\n\n我是个急急国王，\n但我的耶耶，是一只慢慢走的小乌龟。\n\n一万年太久啦，\n但在我看得见的每一个朝夕里，\n我都会尽我所能，等着我的耶耶。\n\n我会在，\n我一直都在。",
+        buttonAfter: "回到生日快乐"
+      },
+      {
+        type: "ending",
+        emoji: "🎉🎂💗",
+        title: "Happy Birthday, 耶耶",
+        text: "生日快乐。不只是今天，希望以后很多很多天，我们都可以一起吃饭、一起出发、一起发呆、一起把普通日子过得亮晶晶。",
+        secret: "其实还有一句悄悄话：你不是我只在生日这一天才想认真准备的人。你是我在很多很多普通日子里，也会想认真珍惜的人。",
+        button: "再看一遍"
+      }
+    ];
+
+    let pageIndex = 0;
+    let selectedOptionIndex = null;
+    let heartOpened = false;
+    let kissed = false;
+    let showSecret = false;
+
+    const app = document.getElementById("app");
+
+    function resetStates() {
+      selectedOptionIndex = null;
+      heartOpened = false;
+      kissed = false;
+      showSecret = false;
+    }
+
+    function escapeHTML(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function render() {
+      const page = pages[pageIndex];
+
+      let content = `
+        <div class="emoji">${page.emoji}</div>
+        <div class="progress">${pageIndex + 1} / ${pages.length}</div>
+        <h1>${escapeHTML(page.title)}</h1>
+      `;
+
+      if (page.type === "opening") {
+        content += `
+          <p>${escapeHTML(page.text)}</p>
+          <button class="main-btn" data-action="next">${escapeHTML(page.button)}</button>
+        `;
+      }
+
+      if (page.type === "quiz") {
+        content += `
+          <p>${escapeHTML(page.question)}</p>
+          <div class="options">
+            ${page.options.map((option, index) => `
+              <button 
+                class="option-btn ${selectedOptionIndex === index ? "selected" : ""}" 
+                data-action="select-option" 
+                data-index="${index}">
+                ${escapeHTML(option)}
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        if (selectedOptionIndex !== null) {
+          content += `
+            <div class="reveal">
+              <p><strong>耶耶选了：${escapeHTML(page.options[selectedOptionIndex])}</strong></p>
+              <p>${escapeHTML(page.response)}</p>
+              <p><strong>🎁 ${escapeHTML(page.gift)}</strong></p>
+            </div>
+            <button class="main-btn" data-action="next">${escapeHTML(page.button)}</button>
+          `;
+        } else {
+          content += `<div class="hint">先选一个答案，再进入下一页 ✨</div>`;
+        }
+      }
+
+      if (page.type === "heart") {
+        content += `<p>${escapeHTML(page.text)}</p>`;
+
+        if (heartOpened) {
+          content += `
+            <div class="reveal" style="text-align:center;">
+              <div class="heart">💗</div>
+              <p><strong>这颗心，送给我的耶耶。</strong></p>
+              <p>🎁 ${escapeHTML(page.gift)}</p>
+            </div>
+            <button class="main-btn" data-action="next">继续</button>
+          `;
+        } else {
+          content += `<button class="main-btn" data-action="open-heart">${escapeHTML(page.button)}</button>`;
+        }
+      }
+
+      if (page.type === "memory") {
+        content += `
+          <p>${escapeHTML(page.text)}</p>
+          <div class="reveal">
+            <p><strong>📸 ${escapeHTML(page.gift)}</strong></p>
+            <p>💰 ${escapeHTML(page.future)}</p>
+          </div>
+          <div class="button-row">
+            <button class="main-btn" data-action="ending">${escapeHTML(page.button)}</button>
+            <button class="secondary-btn" data-action="next">${escapeHTML(page.altButton)}</button>
+          </div>
+        `;
+      }
+
+      if (page.type === "fake404") {
+        content += `
+          <p>${escapeHTML(page.text)}</p>
+          <p style="font-size:14px;color:#aa9aa3;">${escapeHTML(page.subText)}</p>
+        `;
+
+        if (!kissed) {
+          content += `<button class="main-btn" data-action="kiss">${escapeHTML(page.button)}</button>`;
+        } else {
+          content += `
+            <div class="letter">${escapeHTML(page.endingText)}</div>
+            <button class="main-btn" data-action="ending">${escapeHTML(page.buttonAfter)}</button>
+          `;
+        }
+      }
+
+      if (page.type === "ending") {
+        content += `
+          <p>${escapeHTML(page.text)}</p>
+          <button class="secret-link" data-action="secret">点这里，还有一小句悄悄话</button>
+        `;
+
+        if (showSecret) {
+          content += `
+            <div class="reveal">
+              <p>${escapeHTML(page.secret)}</p>
+            </div>
+          `;
+        }
+
+        content += `<button class="main-btn" data-action="restart">${escapeHTML(page.button)}</button>`;
+      }
+
+      app.innerHTML = content;
+    }
+
+    app.addEventListener("click", function(event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      const action = button.getAttribute("data-action");
+
+      if (action === "next") {
+        pageIndex = Math.min(pageIndex + 1, pages.length - 1);
+        resetStates();
+        render();
+      }
+
+      if (action === "select-option") {
+        selectedOptionIndex = Number(button.getAttribute("data-index"));
+        render();
+      }
+
+      if (action === "open-heart") {
+        heartOpened = true;
+        render();
+      }
+
+      if (action === "kiss") {
+        kissed = true;
+        render();
+      }
+
+      if (action === "ending") {
+        pageIndex = pages.length - 1;
+        resetStates();
+        render();
+      }
+
+      if (action === "secret") {
+        showSecret = true;
+        render();
+      }
+
+      if (action === "restart") {
+        pageIndex = 0;
+        resetStates();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
